@@ -69,15 +69,17 @@
   }
 
   function spawnShootingStar() {
-    // Starts randomly along the top or upper-left edge
-    const startX = Math.random() * width * 0.9;
-    const startY = Math.random() * (height * 0.45);
+    // Random angle from 0 to 360 degrees (0 to 2π radians)
+    const angle = Math.random() * Math.PI * 2;
+    const startX = Math.random() * width;
+    const startY = Math.random() * height;
+
     shootingStars.push({
       x: startX,
       y: startY,
       length: Math.random() * 90 + 70,
       speed: Math.random() * 8 + 10,
-      angle: Math.PI / 4 + (Math.random() - 0.5) * 0.2, // Diagonal down-right
+      angle,
       opacity: 1,
       active: true,
     });
