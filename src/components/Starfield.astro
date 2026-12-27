@@ -1,0 +1,146 @@
+---
+// src/components/Starfield.astro
+---
+
+<canvas id="starfield" aria-hidden="true"></canvas>
+
+<style>
+  #starfield {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(ellipse at bottom, #0d111a 0%, #050608 100%);
+  }
+</style>
+
+<script>
+  const canvas = document.getElementById('starfield') as HTMLCanvasElement;
+  const ctx = canvas.getContext('2d')!;
+
+  let width = 0;
+  let height = 0;
+
+  interface Star {
+    x: number;
+    y: number;
+    radius: number;
+    alpha: number;
+    twinkleSpeed: number;
+    twinkleDir: number;
+  }
+
+  interface ShootingStar {
+    x: number;
+    y: number;
+    length: number;
+    speed: number;
+    angle: number;
+    opacity: number;
+    active: boolean;
+  }
+
+  let stars: Star[] = [];
+  let shootingStars: ShootingStar[] = [];
+
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+    initStars();
+  }
+
+  function initStars() {
+    stars = [];
+    // Adjust density here (smaller divisor = more stars)
+    const count = Math.floor((width * height) / 4500);
+    for (let i = 0; i < count; i++) {
+      stars.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        radius: Math.random() * 1.4 + 0.3,
+        alpha: Math.random() * 0.8 + 0.2,
+        twinkleSpeed: Math.random() * 0.015 + 0.003,
+        twinkleDir: Math.random() > 0.5 ? 1 : -1,
+      });
+    }
+  }
+
+  function spawnShootingStar() {
+    // Starts randomly along the top or upper-left edge
+    const startX = Math.random() * width * 0.9;
+    const startY = Math.random() * (height * 0.45);
+    shootingStars.push({
+      x: startX,
+      y: startY,
+      length: Math.random() * 90 + 70,
+      speed: Math.random() * 8 + 10,
+      angle: Math.PI / 4 + (Math.random() - 0.5) * 0.2, // Diagonal down-right
+      opacity: 1,
+      active: true,
+    });
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, width, height);
+
+    // 1. Draw & twinkle background stars
+    for (const star of stars) {
+      star.alpha += star.twinkleSpeed * star.twinkleDir;
+      if (star.alpha >= 1) {
+        star.alpha = 1;
+        star.twinkleDir = -1;
+      } else if (star.alpha <= 0.15) {
+        star.alpha = 0.15;
+        star.twinkleDir = 1;
+      }
+
+      ctx.beginPath();
+      ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(225, 235, 255, ${star.alpha})`;
+      ctx.fill();
+    }
+
+    // 2. Randomly spawn a shooting star every few seconds
+    if (Math.random() < 0.005 && shootingStars.length < 2) {
+      spawnShootingStar();
+    }
+
+    // 3. Draw & update shooting stars
+    for (let i = shootingStars.length - 1; i >= 0; i--) {
+      const s = shootingStars[i];
+      const tailX = s.x - Math.cos(s.angle) * s.length;
+      const tailY = s.y - Math.sin(s.angle) * s.length;
+
+      const gradient = ctx.createLinearGradient(s.x, s.y, tailX, tailY);
+      gradient.addColorStop(0, `rgba(255, 255, 255, ${s.opacity})`);
+      gradient.addColorStop(0.3, `rgba(180, 215, 255, ${s.opacity * 0.6})`);
+      gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+      ctx.beginPath();
+      ctx.moveTo(s.x, s.y);
+      ctx.lineTo(tailX, tailY);
+      ctx.strokeStyle = gradient;
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      // Move forward
+      s.x += Math.cos(s.angle) * s.speed;
+      s.y += Math.sin(s.angle) * s.speed;
+      s.opacity -= 0.012;
+
+      if (s.opacity <= 0 || s.x > width + s.length || s.y > height + s.length) {
+        shootingStars.splice(i, 1);
+      }
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  animate();
+</script>
