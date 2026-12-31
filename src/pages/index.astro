@@ -2,8 +2,11 @@
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import Starfield from '../components/Starfield.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { Image } from 'astro:assets';
+import bannerImg from '../assets/banner.jpg';
+import myImg from '../assets/me-hero.jpg';
 ---
 
 <!doctype html>
@@ -12,50 +15,166 @@ import Starfield from '../components/Starfield.astro';
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 	</head>
 	<body>
-  		<Starfield />
+		<Starfield />
 		<Header />
+
 		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This
-				template serves as a lightweight, minimally-styled starting point for anyone looking to
-				build a personal website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your{' '}
-				<code>astro.config.mjs</code> file. You can customize your setup with{' '}
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like
-				Tailwind, React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>
-					Edit this page in <code>src/pages/index.astro</code>
-				</li>
-				<li>
-					Edit the site header items in <code>src/components/Header.astro</code>
-				</li>
-				<li>
-					Add your name to the footer in <code>src/components/Footer.astro</code>
-				</li>
-				<li>
-					Check out the included blog posts in <code>src/content/blog/</code>
-				</li>
-				<li>
-					Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code>
-				</li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to{' '}
-				<a href="https://docs.astro.build/">read the docs</a> or{' '}
-				<a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out{' '}
-				<a href="https://github.com/Charca/astro-blog-template">astro-blog-template</a> by{' '}
-				<a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
+			<section class="hero">
+				<div class="site-banner">
+					<Image
+						src={bannerImg}
+						alt="Advay Invent engineering banner"
+						class="banner-full"
+					/>
+				</div>
+
+				<div class="hero-split">
+					<Image
+						src={myImg}
+						alt="Project Heron"
+						width={700}
+						class="hero-split-img"
+					/>
+					<div class="hero-split-text">
+						<h3>
+							Welcome to my website portfolio for all of my engineering projects!
+						</h3>
+						<p>
+							The goal of this website is to provide a proper location for documentation of all of my projects, so I do
+							not forget all the work I have put into them. I plan to include as many photos, videos,
+							written code explanations, and resources for all
+							of my projects to enable everyone to build them and enjoy them as well! Thanks for
+							reading!
+						</p>
+						<h2>Current Projects</h2>
+						<h3><a href="/projects/project-heron/"> ← Project Heron</a></h3>
+						<p>
+							I&apos;m developing 3D printed rowing singles with the goal of reducing the cost of a
+							rowing single from over $5,000 to less than $500. The singles are fully modular, weigh
+							the same as a normal training single, and can be anthropometrically optimized for each
+							individual rower using 3D printing.
+						</p>
+						<p>
+							The project has two main phases: building the 1-meter-tall CoreXY 3D printer, and then
+							printing two initial rowing shells—one control shell and one anthropometrically
+							optimized for me.
+						</p>
+						</div>
+				</div>
+			</section>
+
+			<section class="projects">
+				
+				<article>
+					
+				</article>
+			</section>
 		</main>
+
 		<Footer />
 	</body>
 </html>
+
+<style>
+	:global(html),
+	:global(body) {
+		overflow-x: clip;
+	}
+
+	main {
+		max-width: 960px;
+		margin: 0 auto;
+		padding: 0 1.25rem 4rem;
+		color: #f8fafc;
+	}
+
+	.hero {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+	}
+
+	/* Breaks out of <main> so the banner spans edge-to-edge on desktop */
+	.site-banner {
+		width: 100vw;
+		margin-left: calc(50% - 50vw);
+		background: #000;
+		overflow: hidden;
+	}
+
+	.banner-full {
+		display: block;
+		width: 100%;
+		height: auto;
+		max-width: none;
+	}
+
+	/* Breaks out of <main> on desktop so the photo stays big and the text stretches wider */
+	.hero-split {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+		align-items: center;
+		width: 100%;
+		box-sizing: border-box;
+	}
+
+	.hero-split-img {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: 12px;
+	}
+
+	.hero-split-text {
+		width: 100%;
+		min-width: 0;
+	}
+
+	@media (min-width: 768px) {
+		.hero-split {
+			width: 100vw;
+			margin-left: calc(50% - 50vw);
+			padding: 0 clamp(1.25rem, 3vw, 3.5rem);
+			flex-direction: row;
+			align-items: flex-start;
+			gap: 2.5rem;
+		}
+
+		.hero-split-img {
+			flex: 0 0 42%;
+			max-width: none;
+		}
+
+		.hero-split-text {
+			flex: 1 1 0;
+			max-width: none;
+		}
+	}
+
+	h1,
+	h2,
+	h3 {
+		color: #38bdf8;
+		margin: 0 0 0.5rem;
+	}
+
+	h3 a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	h3 a:hover {
+		text-decoration: underline;
+	}
+
+	p {
+		color: #cbd5e1;
+		line-height: 1.65;
+		margin: 0 0 1rem;
+	}
+
+	.projects {
+		margin-top: 2.5rem;
+	}
+</style>
